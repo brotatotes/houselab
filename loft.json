@@ -1,0 +1,52 @@
+{
+  "version":1,"units":"mm","source":"example","name":"Linden • fictional music house",
+  "levels":[
+    {
+      "id":"hall","name":"Recital floor","height":2650,"wallThickness":140,"elevation":0,
+      "rooms":[
+        {"id":"hall","name":"Music hall","bounds":[-3200,-4100,3200,1500],"walk":[-740,900,32]},
+        {"id":"porch","name":"Vestibule","bounds":[-3200,1500,3200,4100],"walk":[0,3400,0]}
+      ],
+      "walls":[
+        {"id":"north","a":[-3200,-4100],"b":[3200,-4100],"openings":[{"type":"window","offset":410,"width":1550,"sill":855,"height":1440},{"type":"window","offset":2710,"width":3020,"sill":855,"height":1440}]},
+        {"id":"west","a":[-3200,-4100],"b":[-3200,4100],"openings":[{"type":"window","offset":2620,"width":1930,"sill":1220,"height":1110}]},
+        {"id":"east","a":[3200,-4100],"b":[3200,4100],"openings":[{"type":"window","offset":1200,"width":3120,"sill":610,"height":1640},{"type":"window","offset":6120,"width":1520,"sill":820,"height":1490}]},
+        {"id":"south","a":[-3200,4100],"b":[3200,4100],"openings":[{"id":"front","type":"door","offset":2630,"width":1050,"height":2200,"swing":-1}]},
+        {"id":"foyer","a":[-3200,1500],"b":[3200,1500],"openings":[{"type":"passage","offset":220,"width":1240,"height":2290},{"type":"passage","offset":2350,"width":1780,"height":2290}]}
+      ],
+      "stairs":[{"id":"gallery","role":"up","direction":"north","bounds":[-2930,-2920,-1830,1160],"steps":16}],
+      "furniture":[
+        {"id":"upright","label":"Upright piano","type":"piano","x":870,"z":-3610,"width":1550,"depth":650,"height":1260,"material":"#433833"},
+        {"id":"stool","label":"Piano stool","type":"seat","x":870,"z":-2740,"width":520,"depth":480,"height":790,"yaw":180},
+        {"id":"sofa","label":"Moss sofa","type":"sofa","x":1270,"z":830,"width":2400,"depth":960,"height":850,"yaw":180,"material":"#63867b"},
+        {"id":"armchair","label":"Armchair","type":"chair","x":-775,"z":-800,"width":880,"depth":880,"height":920,"yaw":113},
+        {"id":"fern","label":"Dwarf palm","type":"plant","x":2520,"z":-3480,"width":790,"depth":770,"height":1470},
+        {"id":"books","label":"Scores","type":"shelf","x":-1650,"z":3800,"yaw":180,"width":1560,"depth":340,"height":1900},
+        {"id":"bench","label":"Foyer chair","type":"chair","x":2210,"z":2730,"width":840,"depth":840,"height":900,"yaw":-70}
+      ],
+      "rugs":[{"x":1010,"z":-880,"width":3060,"depth":2700,"color":"#ac6449","line":"#e8c29d"}]
+    },
+    {
+      "id":"studio","name":"Upper studio","height":2520,"wallThickness":140,"elevation":2880,
+      "rooms":[{"id":"gallery","name":"Gallery","bounds":[-3200,-4100,140,4100],"walk":[-920,-3480,175]},
+               {"id":"library","name":"Library","bounds":[140,-4100,3200,4100],"walk":[1340,-1030,148]}],
+      "walls":[
+        {"id":"north","a":[-3200,-4100],"b":[3200,-4100],"openings":[{"type":"window","offset":560,"width":2150,"sill":750,"height":1510},{"type":"window","offset":3880,"width":1870,"sill":840,"height":1400}]},
+        {"id":"west","a":[-3200,-4100],"b":[-3200,4100],"openings":[{"type":"window","offset":2350,"width":3810,"sill":900,"height":1320}]},
+        {"id":"east","a":[3200,-4100],"b":[3200,4100],"openings":[{"type":"window","offset":2160,"width":2200,"sill":820,"height":1440}]},
+        {"id":"south","a":[-3200,4100],"b":[3200,4100],"openings":[{"type":"window","offset":520,"width":2180,"sill":750,"height":1450}]},
+        {"id":"spine","a":[140,-4100],"b":[140,4100],"openings":[{"id":"studio","type":"door","offset":2310,"width":970,"height":2120,"swing":-1}]}
+      ],
+      "stairs":[{"id":"gallery","role":"down","direction":"north","bounds":[-2930,-2920,-1830,1160],"steps":16}],
+      "furniture":[
+        {"id":"desk","label":"Drawing desk","type":"desk","x":1700,"z":-3490,"width":1700,"depth":800,"height":745},
+        {"id":"chair","label":"Work chair","type":"seat","x":1680,"z":-2630,"width":500,"depth":520,"height":830,"yaw":180},
+        {"id":"books","label":"Music library","type":"shelf","x":2790,"z":1840,"width":2760,"depth":410,"height":2170,"yaw":-90},
+        {"id":"reader","label":"Reading chair","type":"chair","x":1090,"z":2580,"width":940,"depth":940,"height":940,"yaw":136,"material":"#c38b58"},
+        {"id":"sofa","label":"Day sofa","type":"sofa","x":-1600,"z":3350,"width":2320,"depth":900,"height":830,"yaw":180,"material":"#b75b39"},
+        {"id":"tea","label":"Tea table","type":"coffee","x":-1600,"z":2100,"width":1130,"depth":560,"height":390}
+      ],
+      "rugs":[{"x":-1600,"z":2600,"width":2560,"depth":2210,"color":"#658177","line":"#e1ce9c"}]
+    }
+  ]
+}

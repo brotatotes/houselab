@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<title>HouseLab · Cedar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wordmark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 14 16 3l13 11v14H3ZM10 28V16l6-5 6 5v12M16 11v17"/></svg>HouseLab</div>
+  <button class="model" id="files" aria-haspopup="dialog" aria-label="Files and measured room" title="Files and measured room">
+    <strong id="modelName"></strong><small id="origin">Fictional example</small><span>Files</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+  </button>
+  <nav aria-label="View"><button id="show3d" aria-pressed="true">3D</button><button id="showPlan" aria-pressed="false">Plan</button><button id="showWalk" aria-pressed="false">Walk</button></nav>
+</header>
+<dialog id="exchange" aria-labelledby="fileTitle">
+  <div class="fileHeading"><h2 id="fileTitle">Model files</h2><button id="dismiss" aria-label="Close files" autofocus>×</button></div>
+  <p id="currentModel"></p>
+  <div id="fileViews" role="group" aria-label="File tools"><button id="transfer" aria-pressed="true">Open &amp; save</button><button id="measureRoom" aria-pressed="false">Measured room</button></div>
+  <div id="transfers">
+    <section><h3>House model</h3><p>Architecture and current furniture on all floors.</p>
+      <div><button id="openModel">Open model</button><button id="exportModel">Download model</button></div></section>
+    <section><h3>Layout</h3><p>Furniture only, for the same model and floor.</p>
+      <div><button id="openLayout">Open layout</button><button id="exportLayout">Download layout</button></div></section>
+    <input id="localFile" type="file" hidden accept=".json,application/json">
+    <section><h3>Fictional examples</h3><div><button id="restoreSample">Cedar · 1 floor</button><button id="openLinden">Linden · 2 floors</button></div></section>
+    <p>Local JSON · up to 1 MiB. Nothing is uploaded. This tab keeps the model you open, not later edits. Download before switching.</p>
+  </div>
+  <form id="roomForm" hidden autocomplete="off">
+    <p>Start with an empty rectangle. Enter clear inside spans in mm, then mark the source of each dimension.</p>
+    <label>Room name<input id="roomName" required maxlength="80" placeholder="e.g. Studio"></label>
+    <div id="roomFields"></div>
+    <details id="calibration"><summary>Calibrate from a known length</summary>
+      <p>For scaled drawings only. Width and depth are multiplied by actual ÷ drawn. Leave both blank for 1:1.</p>
+      <div><label>Drawn · mm<input id="drawn" type="number" min="1" max="24000" step="any"></label><label>Actual · mm<input id="actual" type="number" min="1" max="24000" step="any"></label></div>
+    </details>
+    <button id="previewRoom">Preview room</button>
+  </form>
+  <div id="fileResult" hidden><div role="status" id="fileMessage"></div><button id="applyFile" hidden></button></div>
+</dialog>
+<div id="fileWarning" role="status" hidden>Tab model unavailable. Showing the fictional example instead.</div>
+<div id="storeys" hidden>
+  <label>Floor <select id="floor" aria-label="Active floor"></select></label>
+  <span id="elevation"></span>
+  <button id="stack" aria-pressed="false" title="Show the building at true floor elevations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8 12 3l10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>All floors</button>
+</div>
+<main>
+  <section id="plan" hidden aria-label="Floor plan">
+    <div class="sheet">
+      <svg id="drawing" tabindex="0" aria-label="Floor plan, north up. Select rooms or use the ruler. Drag to pan, plus and minus to zoom, Home to fit."></svg>
+      <div class="paperTools"><button id="edit" aria-pressed="false">Layout</button><button id="out" aria-label="Zoom out of plan">−</button><button id="fit">Fit</button><button id="in" aria-label="Zoom into plan">+</button></div>
+    </div>
+    <aside>
+      <div class="eyebrow"><span></span>Ground floor</div>
+      <div id="editor" hidden>
+        <div id="editStatus" role="status"></div>
+        <div id="workbench">
+        <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><span>Drag to move</span></div>
+        <div id="pieceControls">
+          <select aria-label="Selected piece" id="picked"></select>
+          <div class="row"><button id="rotate">Rotate 90°</button><span id="angle"></span><button id="remove">Delete</button></div>
+          <form id="size"><label>W · mm<input id="width" required type="number" min="300" max="8000"></label><label>D · mm<input id="depth" required type="number" min="250" max="8000"></label><label>H · mm<input id="height" required type="number" min="100"></label><button>Apply</button></form>
+          <div id="finishes" role="group" aria-label="Finish"></div>
+          <details id="precision"><summary>Position &amp; angle</summary>
+            <form id="position"><label>X · mm<input id="posX" type="number" step="any" required></label><label>Z · mm<input id="posZ" type="number" step="any" required></label><label>Yaw · °<input id="yaw" type="number" step="any" min="-360" max="360" required></label><button>Set</button></form>
+            <p>Centre from the model origin. East is +X, south is +Z. Positive yaw turns the front from south toward east.</p>
+          </details>
+        </div>
+        <div class="row"><select aria-label="Furniture type" id="catalog"></select><button id="add">Add</button></div>
+        <div class="row"><input placeholder="Layout name" aria-label="Layout name" id="layoutName" maxlength="48"><button id="save">Save</button></div>
+        <div class="row"><select aria-label="Saved layouts" id="layouts"></select><button id="load">Open</button></div>
+        <button id="compare" disabled>Compare layouts</button>
+        </div>
+        <div id="comparePanel" hidden>
+          <h2>Compare layouts</h2>
+          <label>A · Reference<select id="reference"></select></label>
+          <label>B · Alternative<select id="alternative"></select></label>
+          <div id="layers" role="group" aria-label="Compare layers"><button data-layer="a">A only</button><button data-layer="both">Overlay</button><button data-layer="b">B only</button></div>
+          <div id="difference" role="status"></div>
+          <p id="legend">Dashed amber: A · Solid green: B</p>
+          <p>Read-only plan. Your working layout stays in 3D and Walk.</p>
+          <button id="backToEdit">Back to editing</button>
+        </div>
+      </div>
+      <div class="actions"><button id="ruler" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 16 16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3"/></svg>Measure</button>
+      <div class="units" role="group" aria-label="Length units"><button id="metric" aria-pressed="true">Metric</button><button id="us" aria-pressed="false">US</button></div></div>
+      <div id="readout" role="status"><h2 id="selection"></h2><div id="values"></div><div id="basis"></div></div>
+      <div id="snapPoints" role="group" aria-label="Measure between snap points" hidden>
+        <label>Start<select id="startPoint"></select></label>
+        <label>End<select id="endPoint"></select></label>
+      </div>
+      <div id="roomList" role="group" aria-label="Select room"></div>
+      <div class="key">Room sizes follow wall centre lines, not finished interior faces. North is up.</div>
+    </aside>
+  </section>
+  <div id="dollhouse">
+  <button id="roof" aria-pressed="false" title="Toggle roof and full-height walls"><svg viewBox="0 0 24 24"><path d="m2 13 10-9 10 9M5 11v9h14v-9M3 13h18"/></svg>Roof<span class="switch"></span></button>
+
+  <details id="light"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Light</summary>
+    <div><label>Daylight<select id="daylight"><option value="east">Morning</option><option value="day" selected>Midday</option><option value="west">Late afternoon</option><option value="cloud">Overcast</option></select></label><label><input id="shadows" type="checkbox" checked> Cast shadows</label></div>
+  </details>
+  <canvas id="scene" aria-label="3D house. Drag to orbit, scroll or pinch to zoom, arrow keys to orbit, plus and minus to zoom, Home to reset." tabindex="0"></canvas>
+  <section id="walkUI" aria-label="Walk controls" hidden>
+    <div class="roomJump"><select id="walkRoom" aria-label="Go to room"></select><button id="restartWalk" title="Reset in this room (Home)" aria-label="Reset in this room"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg></button></div>
+    <div class="doorActions"><button id="door" hidden title="Swing door (E)"></button><div id="walkNotice" role="status"></div></div>
+    <div class="pad" role="group" aria-label="Move">
+      <button data-move="w" aria-label="Forward">↑</button><button data-move="a" aria-label="Step left">←</button><button data-move="s" aria-label="Backward">↓</button><button data-move="d" aria-label="Step right">→</button>
+    </div>
+    <div class="walkTip"><span>Drag to look</span><span class="wide"> · WASD to move · E for doors</span></div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <div class="meta"><div class="eyebrow"><span></span><span id="mode">Cutaway</span></div><h1>Ground floor</h1><div id="summary"></div></div>
+  <div class="compass" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/><path d="M28 17 35 44l-7-5-7 5Z"/><text x="28" y="14">N</text></svg></div>
+  <div class="tools" role="group" aria-label="Camera controls">
+    <button id="less" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="more" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <i></i><button id="reset" aria-label="Reset view" title="Reset view (Home)"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>Reset view</button>
+  </div>
+  <div class="hint"><span class="wide">Drag to orbit · Scroll to zoom</span><span class="narrow">Drag to orbit · Pinch to zoom</span></div>
+  </div>
+</main>
+</body></html>
