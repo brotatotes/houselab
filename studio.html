@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<title>Reconstruction · HouseLab</title><link rel="stylesheet" href="studio.css"><script type="module" src="studio.mjs"></script>
+</head><body>
+<header><a href="./">‹ &nbsp;HouseLab</a><span id="mode">Fictional studies</span></header>
+<main>
+<div class="intro"><div><div class="tag">Reconstruction studio</div><h1>From plan to house</h1></div>
+<p>Start with a drawing or a building outline. Check what’s known before you step inside.</p></div>
+<p id="loading" role="status">Preparing drawing tools…</p><div class="columns" id="workspace" hidden>
+<section aria-labelledby="start"><h2 id="start"><i>1</i> Choose evidence</h2>
+<p>Try a fictional drawing. HouseLab reads the wall strokes, finds rooms and estimates the gaps.</p>
+<div class="choices"><button id="cedar">Cedar <small>1 floor</small></button><button id="linden">Linden <small>2 floors</small></button></div>
+<p id="publicNote">For private work, <a href="https://github.com/brotatotes/houselab/archive/refs/heads/main.zip" rel="noreferrer">download HouseLab</a> and follow the README. Only the local copy enables source files and building lookups. This public site shares browser storage with other pages on this origin.</p>
+<div id="local" hidden>
+<p>Use authorized files only. Keep them outside this server’s folder. No uploads. <a href="SOURCES.md" target="_blank" rel="noopener noreferrer">Formats &amp; sources</a></p>
+<details id="imports"><summary>Local plans, records &amp; footprints</summary>
+<p>Combine one source of each kind. Use wall axes, not inside spans. A new plan replaces the current drawing. JSON up to 1 MiB.</p>
+<label>Scaled plan · JSON<input type="file" id="planFile" accept=".json"></label>
+<label>Building record · JSON<input type="file" id="recordFile" accept=".json"></label>
+<label class="check"><input type="checkbox" id="building"> I verified this is a building, not a parcel.</label>
+<label>Footprint · GeoJSON<input type="file" id="outlineFile" accept=".geojson,.json"></label>
+</details>
+<details id="picture"><summary>Trace a plan or measure a photo</summary>
+<p>Choose a clean black line plan, or a straight-on authorized photo or aerial. Use a reference on the same plane. No perspective correction.</p>
+<label>PNG or JPEG · up to 10 MiB<input type="file" id="imageFile" accept="image/png,image/jpeg"></label>
+<div id="calibrate" hidden>
+<p>Tap both ends of a known span, enter its length in mm, then trace the plan. Tracing replaces any current plan, even if extraction fails. For a photo, tap two more points to measure a target instead. Arrow keys move the marker; Enter marks a point.</p>
+<canvas id="image" tabindex="0" aria-label="Calibration image. Arrows move; Shift for ten pixels. Enter to mark a point."></canvas>
+<p id="points" role="status"></p><button id="restart">Reset points</button>
+<label>Known span · mm<input type="number" id="known" min="1" max="100000"></label>
+<button id="trace">Extract walls from line plan</button>
+<label>Use photo span as<select id="target"><option value="width">Width</option><option value="depth">Depth</option><option value="ceiling">Ceiling</option><option value="wallThickness">Wall thickness</option></select></label>
+<button id="measure">Use estimated span</button></div></details>
+<details><summary>Optional OpenStreetMap lookup</summary>
+<p>Only a non-sensitive public building. Overpass sees the ID, IP address and ordinary request metadata. One request per consent. No street addresses. Offline files work without it.</p>
+<label>Closed building way ID<input id="way" inputmode="numeric" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="consent"> Allow this lookup at overpass-api.de</label>
+<button id="lookup">Fetch one outline</button><p>© OpenStreetMap contributors · ODbL · openstreetmap.org/copyright</p></details>
+<details id="vectors"><summary>Review or correct plan JSON</summary>
+<p>Edit room edges or opening endpoints in the original units. Apply to validate. Pixels stay estimated. Empty text removes the plan.</p>
+<label>Scaled vectors<textarea id="raw" spellcheck="false" autocomplete="off" rows="8"></textarea></label><button id="applyPlan">Apply vectors</button></details>
+<details id="adjust"><summary>Enter dimensions or correct evidence</summary>
+<p>Wall axes in millimetres. Blank uses the source. Overriding a plan span rescales that axis on every floor. Change both to keep proportions.</p>
+<div id="fields"></div>
+<label class="check"><input id="swap" type="checkbox"> Swap outline width and depth</label>
+<label class="check"><input id="approximate" type="checkbox"> Allow an enclosing rectangle for an irregular footprint</label></details>
+<button class="primary" id="preview">Preview evidence</button>
+</div>
+<p id="loaded" role="status"></p><button id="clear">Clear sources &amp; start over</button>
+</section>
+<div class="right">
+<section id="review" aria-labelledby="check"><h2 id="check" tabindex="-1"><i>2</i> Check the plan</h2>
+<p id="notice" role="alert"></p>
+<div id="blank">Choose a drawing to see the recovered floor plan.</div>
+<div id="results" hidden>
+<div class="row"><strong id="counts"></strong><select id="floor" aria-label="Preview floor"></select></div>
+<svg id="map" role="img" aria-label="Reconstructed rooms and numbered gaps"></svg>
+<div class="legend"><span>Window</span><span>Passage</span><span>Door</span></div>
+<div id="gaps"><p>Confirm gap types. In a traced drawing, outside gaps start as windows and inside gaps as passages.</p>
+<div class="row"><select id="gap" aria-label="Opening number"></select><select id="type" aria-label="Opening type"><option value="door">Door</option><option value="window">Window</option><option value="passage">Passage</option></select></div></div>
+<div id="facts"></div><p id="unknown"></p><div id="alerts"></div><p id="next"></p>
+<label class="check" id="acceptRow"><input type="checkbox" id="accept"> I reviewed the conflicting sources and accept these choices.</label>
+</div></section>
+<section id="finish" hidden><h2><i>3</i> Create the house</h2>
+<p>Opening replaces this tab’s model. In Plan → Layout, add furniture. Download before leaving; reopen via Files → Open model.</p>
+<div class="choices"><button class="primary" id="create">Open in 3D</button><button id="save">Download model</button></div>
+<button id="report">Download evidence review</button><p id="finishError" role="alert"></p></section>
+</div></div>
+<footer>Estimates are for visualization only. Verify critical dimensions on site. Keep private exports outside the served folder. Closing this page discards unsaved source edits.</footer>
+</main></body></html>

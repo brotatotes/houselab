@@ -1,0 +1,49 @@
+# Choosing evidence
+
+Use only files you are allowed to use. Work from a local copy, with private inputs and exports **outside** the served folder. No license here grants permission to use someone else's floor plans, imagery or listing photos. Do not publish private models. Sources checked 2026-12-23, using catalog and documentation pages, not residential lookups.
+
+## Durham, North Carolina
+
+- The [City and County open data portal](https://live-durhamnc.opendata.arcgis.com/) lists [All Building Permits](https://www.arcgis.com/home/item.html?id=266bb082e2bf4493aaa83ac3e6bdaec5). The [layer schema](https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Inspections/FeatureServer/12) includes `SQFT_FLOOR`, `TOTAL_ROOMS` and `SQFT_LAND`. Use a relevant whole-building record only. Permits can concern additions or alterations, and a room count does not locate walls. Neither land area nor the permit polygon establishes the building outline. The item calls ODbL a general reference, **not** a binding grant; check current terms before reuse. HouseLab does not query this layer or republish records.
+- [Real Property Search](https://www.arcgis.com/home/item.html?id=4618626e857a4b229830d97ca6020f6b) links to the [county search](https://taxcama.dconc.gov/camapwa/). Consult manually, check primary documents, and transcribe only available dimensions, stories or floor area with its definition. No assumed API, photo rights or guaranteed interior plans. The [parcel dictionary](https://www.arcgis.com/home/item.html?id=c78ce8fa24074e3191f51c4a0bb539e5) describes lots, not buildings. No authoritative county-wide footprint API was established in this review.
+- [Microsoft US Building Footprints](https://github.com/microsoft/USBuildingFootprints) lists North Carolina. These are image-derived estimates, not surveyed boundaries. Use GIS software to isolate one verified building and export a small WGS84 GeoJSON Polygon. Do not load the statewide archive. Credit Microsoft and follow [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) including applicable attribution and share-alike obligations. Coverage, capture date and roof overhang vary.
+
+## Optional single-building reference
+
+[OpenStreetMap](https://www.openstreetmap.org/) has variable coverage, including in Durham. If the building has a closed **way** labeled `building`, use the numeric way ID, not a node, relation, parcel ID, place name or address. This is not geocoding. The local lookup sends that ID in one [Overpass](https://dev.overpass-api.de/overpass-doc/en/full_data/osm_types.html) request only after opt-in. The service sees the ID, IP address and normal HTTP metadata, so it can infer the place. Do not use for sensitive locations. Use a local file instead. No retries, bulk access or map tiles. Respect [public instance limits](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html); use your own service for volume, not the [OSM editing API](https://operations.osmfoundation.org/policies/api/). If the way is missing, the service unavailable or requests blocked, use offline evidence. Credit [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright); keep attribution with derivatives and check share-alike requirements before distribution.
+
+## Offline input contract
+
+- Supply one GeoJSON Feature or single-feature FeatureCollection with one closed WGS84 `[longitude, latitude]` Polygon ring, no holes. A `building` tag or explicit confirmation of a building-only outline is required. Do not label parcels as buildings. The local tangent approximation is intended for house-sized outlines, not survey work. Coordinates are translated to a local origin; the geographic origin and identifying tags are discarded. Roof outline ≠ wall centre lines ≠ clear room dimensions. `building:levels` counts aboveground levels, `height` is overall metres, **not** ceiling height.
+- For records use a small JSON object, e.g. `{"unit":"ft","width":30,"depth":24,"floors":2,"area":1380,"areaUnit":"ft2","rooms":7}`. All fields optional; include units for lengths and area. `area` means documented total floor area; don't substitute lot area or assume equal floor plates. A single permit's `SQFT_FLOOR` and `TOTAL_ROOMS` can also be read directly from its attributes. Remove identifiers before import. Zero, ambiguous or unavailable values should be omitted, not guessed. Verify that records describe the same building and date.
+
+## Scaled plans and assisted images
+
+`scaledPlan` reads JSON vectors, not CAD or PDF. Use a common scale on all floors. Each level starts at its own upper left. Use wall centre lines, x to the right and z down. Rooms are `[left,top,right,bottom]` rectangles that tile the floor without gaps or overlaps. Include hallways. A door, passage or window is a pair of endpoints on a room boundary; do not draw the swing. Opening heights, sills and ceiling heights are separate evidence, not implied by a plan view. Example fragment:
+
+```json
+{"unit":"m","levels":[{"rooms":[[0,0,3,5],[3,0,7,5]],"openings":[{"type":"door","a":[3,1],"b":[3,1.9]},{"type":"window","a":[4,0],"b":[6,0]}]}]}
+```
+
+Use `mm`, `cm`, `m`, `ft`, `in`, or `px`. With pixels also supply a top-level `"reference":{"a":[10,15],"b":[210,15],"length":4,"unit":"m"}` from a known segment, using the same uncropped image scale as the vectors. Pixel-derived lengths remain estimates. For an authorized local plan image, aerial or photo, `imageSpan` uses two reference points and two target points. Choose a long known span on the same flat plane, perpendicular to the camera. Perspective, lens effects, overhang and different depths distort scale. No automatic photo interpretation or downloading of listing media.
+
+## Local intake without the browser
+
+With Node 22+ in an extracted copy, use one of these commands. Standard output is normalized evidence for review, **not** an exchange model. It still describes a building: keep it private. Use original source files for the studio. Redirect only to private locations outside the project. Replace file paths as needed.
+
+```sh
+node read-source.mjs record < ../record.json
+node read-source.mjs plan < ../plan.json
+node read-source.mjs building < ../outline.geojson
+```
+
+`building` explicitly confirms that you verified a building, not a parcel. For a **non-sensitive** public OSM building only, `node read-source.mjs way --allow-overpass` opts into one remote request. Type the numeric way ID when prompted. Without that flag the command refuses network access. The utility does not resolve street addresses, save history, or download imagery. Your terminal may retain scrollback. Offline modes never need the network.
+
+## From evidence to a study
+
+`reconstruct` in `rebuild.mjs` takes normalized `plan`, `record`, `footprint` and optional `corrections` keyed by width, depth, ceiling, wallThickness or floors (`{value,source}` in mm or whole floors). It returns a validated v1 `model` and a separate review: `facts`, `unknown`, `warnings`, `conflicts`, `next`, `areaM2` and optional oriented `box`. Only the model is for Files → Open model. Keep any review private too. Unknowns are in the review; numerical placeholders in v1 are **estimated**, not observed. Review conflicts before accepting: explicit corrections win over plan, then record, then outline. Plan and floor count must agree after corrections. Differences above the larger of 10 mm and 0.5% are flagged, as are count mismatches and recorded area differences above 5%. These are review thresholds, not accuracy guarantees.
+
+- An outline gives an oriented enclosing rectangle with the more horizontal side first (swap if needed), **not** a north-bearing or a surveyed wall axis. All models use a local up direction. Significant recesses (excess over 0.1% and 0.005 m²) require explicit approval to use that box; use a rectangular plan or independent spans instead. Without a plan, each floor is an empty shell. No guessing partitions from area. Unspecified floors default to one, ceiling to 2600 mm, wall thickness to 120 mm. Repeated shells, top-left floor alignment and 200 mm floor separation above ceilings are assumptions. No stairs are inferred.
+- Plan edges merge into continuous walls. Offsets run from the left or top end. A corrected ground width or depth scales just that axis across **all** floors; correct both to preserve proportions. Verify all derived dimensions again. A plan supplies horizontal opening geometry only. Doors/passages default to 2100 mm high, windows to an 800 mm sill and 1350 mm height (clipped to ceiling). Door swing direction is illustrative. Verify actual clearances yourself. This is a visualization, not construction or evacuation guidance.
+- `tracePlan` extracts one floor of clean line art (48–4096 px per side, ≤8 million pixels): isolated horizontal/vertical black wall strokes 1–16 pixels thick, white or transparent background. Use clean corners, enough margin between junctions and openings, gaps ≥4 px, no annotations, double lines, glass symbols or swing arcs. It projects ink along each axis, finds wall runs, and merges cells across absent edges. It can miss short walls, misinterpret marks or reject cluttered plans. **Every exterior gap is initially a window, every interior gap a passage**. Correct the types and endpoints and check the preview; it cannot recognize a door from a gap. Pixel-derived geometry is estimated even with a measured reference. For unsuitable originals, supply reviewed vectors instead. No recognition of text, perspective, rooms from photos, or roof edges from photos.
+- Regression: `node --test rebuild.test.mjs` rasterizes the two fictional examples at two resolutions and withholds room boundaries, opening labels and model dimensions from extraction apart from a scale bar. It compares recovered geometry, not semantics, structural accuracy or real-world performance. `node --test` runs the full suite.

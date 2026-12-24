@@ -20,9 +20,11 @@
 </header>
 <dialog id="exchange" aria-labelledby="fileTitle">
   <div class="fileHeading"><h2 id="fileTitle">Model files</h2><button id="dismiss" aria-label="Close files" autofocus>×</button></div>
-  <p id="currentModel"></p>
+  <p id="currentModel"></p><p id="accuracy"></p>
   <div id="fileViews" role="group" aria-label="File tools"><button id="transfer" aria-pressed="true">Open &amp; save</button><button id="measureRoom" aria-pressed="false">Measured room</button></div>
   <div id="transfers">
+    <a id="studioLink" href="studio.html">Reconstruct a house <span aria-hidden="true">→</span></a>
+    <p id="sourceNotice">Download edits before leaving. Use a local copy for private files, not this shared web origin.</p>
     <section><h3>House model</h3><p>Architecture and current furniture on all floors.</p>
       <div><button id="openModel">Open model</button><button id="exportModel">Download model</button></div></section>
     <section><h3>Layout</h3><p>Furniture only, for the same model and floor.</p>

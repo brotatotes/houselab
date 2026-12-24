@@ -1,4 +1,5 @@
 import {maxBytes,measuredRoom,readModel,readLayout,writeLayout} from './exchange.mjs';
+import {localOnly} from './intake.mjs';
 import {sources,confidence} from './measure.mjs';
 const $=id=>document.getElementById(id), key='houselab.tab.model.v1';
 // A model switch starts a fresh scene. Only retain the validated input in
@@ -9,7 +10,12 @@ export function initialModel(sample){
   }
   return sample;
 }
-function download(raw,name){
+export function openStudy(model){
+  const raw=JSON.stringify(model);readModel(raw);
+  sessionStorage.setItem(key,raw);
+  location.assign('./');
+}
+export function download(raw,name){
   const a=document.createElement('a'),blob=new Blob([raw],{type:'application/json'});
   if(blob.size>maxBytes)throw Error('Check file size (1 MiB maximum).');
   a.href=URL.createObjectURL(blob);a.download=name;a.click();
@@ -22,6 +28,8 @@ function safeMessage(e){
 }
 export function setupFiles(model,currentLevel,sample,applyLayout,stopWalk){
   const dialog=$('exchange'),file=$('localFile'),form=$('roomForm'),apply=$('applyFile');
+  if(localOnly())$('sourceNotice').textContent='Download edits before leaving. Keep private files outside the served folder.';
+  $('accuracy').textContent=model.accuracy??'';
   let ticket=0,kind;
   function clear(){ticket++;$('fileResult').hidden=apply.hidden=true;apply.onclick=null;}
   function result(message,label,action){
@@ -34,7 +42,7 @@ export function setupFiles(model,currentLevel,sample,applyLayout,stopWalk){
     const raw=JSON.stringify(next);readModel(raw);
     const l={rooms:next.levels.flatMap(f=>f.rooms),furniture:next.levels.flatMap(f=>f.furniture)};
     const count=next.levels.length>1?`${next.levels.length} floors · `:'';
-    result(`${prefix}${next.name} · ${count}${l.rooms.length} room${l.rooms.length===1?'':'s'} · ${l.furniture.length} pieces\nReplaces this model and discards unsaved edits. Saved layouts stay on this device.`, 'Replace model',()=>{
+    result(`${prefix}${next.name} · ${count}${l.rooms.length} room${l.rooms.length===1?'':'s'} · ${l.furniture.length} piece${l.furniture.length===1?'':'s'}\nReplaces this model and discards unsaved edits. Saved layouts stay on this device.`, 'Replace model',()=>{
       try{
         if(reset)sessionStorage.removeItem(key);else sessionStorage.setItem(key,raw);
         location.reload();

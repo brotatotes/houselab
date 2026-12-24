@@ -150,3 +150,5 @@ nav [aria-pressed=true],.units [aria-pressed=true]{background:#fffefa;color:var(
   #snapPoints select{height:35px}
   #light>div{right:125px}
 }
+#studioLink{margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;min-height:44px;border-radius:10px;color:white;background:var(--accent);font-weight:600;text-decoration:none}
+#studioLink span{font-size:21px}#studioLink:hover{background:#184431}#transfers #studioLink+p{font-size:12px;margin-bottom:0}

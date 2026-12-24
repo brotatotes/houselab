@@ -1,6 +1,6 @@
 # HouseLab
 
-[Open the demo](https://brotatotes.github.io/houselab/) · [Model format](FORMAT.md)
+[Open the demo](https://brotatotes.github.io/houselab/) · [Reconstruction studio](https://brotatotes.github.io/houselab/studio.html) · [Source formats and licensing](SOURCES.md) · [Model format](FORMAT.md)
 
 Explore two fictional houses, try a furniture layout at full scale, and walk through it. No account or installed app required. Use a recent browser with WebGL 2.
 
@@ -9,12 +9,22 @@ Explore two fictional houses, try a furniture layout at full scale, and walk thr
 - **Walk**: drag to look, move with WASD or the on-screen controls. Use E near a door. Switch floors with the floor selector rather than climbing stairs.
 - **Files**: download your working model before switching or reloading. Named layouts stay in this browser, not in a cloud account. Unsaved edits can be lost.
 
-## Privacy and accuracy
+## Reconstruct a house
 
-This repository contains only synthetic examples. HouseLab does not upload your import files. Web hosting still receives ordinary requests for the application. Browser storage is local to your browser and shared by sites on the same origin, not encrypted private storage. For personal floor plans, serve a local copy on your own machine and use anonymous names. Do not submit real addresses, personal models, photos or plans in issues or pull requests.
+**Try it in the demo:** select the house name → **Reconstruct a house** → **Cedar**. Change gap **#1** to **Door**, choose **Open in 3D**, then **Plan → Layout → Add**. Download the model from Files and reopen it with **Open model → Replace model**. The preview is reconstructed from a clean line drawing generated from the fictional house, not a copy of its interior finishes, furniture or known door types. Try Linden to check a second floor.
 
-Dimensions may be estimates. Check critical clearances on site. A scene is not a survey, construction drawing, safety assessment or guarantee of fit.
+**Use your own evidence only in a local copy.** The public studio limits source intake to the two fictional drawings. The viewer still opens model/layout JSON, so don't put private files into the public viewer either.
 
-## Local use
+1. [Download the ZIP](https://github.com/brotatotes/houselab/archive/refs/heads/main.zip), extract it, and open a terminal in the folder containing `index.html`. With Python 3 run `python3 -m http.server 41837 --bind 127.0.0.1` (Windows: `py -3 -m http.server 41837 --bind 127.0.0.1`). Open <http://127.0.0.1:41837/studio.html> on that computer. Check for **Local workspace**. Opening HTML directly from disk won't work. Keep the server running during use, then stop it with Ctrl+C. Don't expose it to your network. The app, examples and renderer are bundled and work without internet access.
+2. Choose one or more [authorized sources](SOURCES.md). For a first experiment, paste the two-room JSON from **Scaled plans and assisted images** into **Review or correct plan JSON → Apply vectors**. Or load a plan JSON, a building record JSON, and/or a single building Polygon GeoJSON (1 MiB each). Verify it's a building, not a parcel. With no files, enter width and depth in **Enter dimensions or correct evidence**. Use wall centre lines, not clear inside spans. Choose **Preview evidence**.
+3. For a clean black-on-white **line plan**, choose a local PNG or JPEG (up to 10 MiB, 4096 px per side, 8 megapixels). Mark the two ends of a long known span, enter its length in mm, then **Extract walls from line plan**. This replaces the plan and attempts to detect rooms and openings on one floor. No text, CAD, PDF or cluttered listing-plan recognition. For an authorized straight-on **photo or aerial**, mark the reference and then both ends of a target on the same plane. Choose its field and **Use estimated span** instead. This sets one correction; it does not infer unseen walls or correct perspective. Reset points to retry. Keyboard: arrows move, Shift steps ten pixels, Enter marks.
+4. Review each floor, numbered gaps, and the next suggested measurement. Traced exterior gaps start as windows, interior ones as passages. Correct their types; edit endpoints and partitions in the vectors if needed. A measured correction is a direct measurement; documented values come from records or dimensioned plans; pixels, outlines, derived spans after resizing and placeholders are estimates. Check unknowns separately. Resolve or explicitly accept discrepancies. A width/depth override scales that axis on every floor. **Download evidence review** to keep assumptions and conflicts alongside the **model**; the review is not an import file.
+5. **Open in 3D** replaces this tab's model. Keep the original sources: reopening a model restores its geometry and saved furniture, not the studio session. Only rectangular floor plates tiled with axis-aligned rooms are supported. An outline alone gives a shell; a nonrectangular outline requires approval for an enclosing box when used for dimensions. Counts and floor area cannot place partitions. No automatic stairs, door swings, opening heights or hidden interiors. A scene is not a survey, construction drawing, safety assessment or guarantee of fit. Verify clearances on site.
 
-From an extracted copy of this project, run `python3 -m http.server 41837 --bind 127.0.0.1` and visit <http://127.0.0.1:41837/>. Stop with Ctrl+C. Keep private files outside the served folder. Run `node --test` to check the model logic. Three.js and OrbitControls are bundled under the [Three.js license](vendor/LICENSE).
+## Privacy and sources
+
+Use only files you have permission to use. Keep inputs and exports **outside the served folder**. The app does not upload files or call external data providers on startup. The optional local OpenStreetMap lookup requires a **closed building way ID** and fresh consent for each request. Overpass sees the ID, IP and ordinary request metadata, so use it only for non-sensitive public references. No street-address search or automatic county or listing lookup. If unavailable, use offline evidence. See [coverage, terms, attribution and limitations](SOURCES.md), including Durham, NC, and the optional Node command-line reader. Keep required credits with your work.
+
+Hosting receives ordinary requests for app files. The open model uses tab session storage; named layouts use local browser storage. Neither is encrypted or isolated from other pages on the same origin. Use a dedicated local browser profile, anonymous names and a fresh port. Clear site data and private downloads when finished. Do not submit real addresses, personal models, photos or plans in issues or pull requests.
+
+Run `node --test` with Node 22+ to check the model logic. Three.js and OrbitControls are bundled under the [Three.js license](vendor/LICENSE).
